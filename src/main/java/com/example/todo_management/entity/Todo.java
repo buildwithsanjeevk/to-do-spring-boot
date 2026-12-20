@@ -53,6 +53,9 @@ public class Todo {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name="is_deleted", nullable = false)
+    private boolean deleted = false;
+
 
     public Todo() {
     }
@@ -123,5 +126,13 @@ public class Todo {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
     }
 }

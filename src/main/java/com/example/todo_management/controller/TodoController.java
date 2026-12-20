@@ -1,6 +1,7 @@
 package com.example.todo_management.controller;
 
 import com.example.todo_management.dto.request.CreateTodoRequest;
+import com.example.todo_management.dto.request.UpdateTodoRequest;
 import com.example.todo_management.dto.response.TodoResponse;
 import com.example.todo_management.service.TodoService;
 import jakarta.validation.Valid;
@@ -50,5 +51,28 @@ public class TodoController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TodoResponse> updateTodo(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateTodoRequest request,
+            Authentication authentication
+    ) {
+        TodoResponse response = todoService.updateTodo(
+                id,
+                request,
+                authentication.getName()
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTodo(
+            @PathVariable UUID id,
+            Authentication authentication
+    ) {
+        todoService.deleteTodo(id, authentication.getName());
+        return ResponseEntity.noContent().build();
     }
 }

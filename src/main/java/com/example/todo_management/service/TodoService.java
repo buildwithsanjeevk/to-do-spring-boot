@@ -1,9 +1,11 @@
 package com.example.todo_management.service;
 
 import com.example.todo_management.dto.request.CreateTodoRequest;
+import com.example.todo_management.dto.request.UpdateTodoRequest;
 import com.example.todo_management.dto.request.category.CreateCategoryRequest;
 import com.example.todo_management.dto.response.TodoResponse;
 import com.example.todo_management.entity.*;
+import com.example.todo_management.exception.ResourceNotFoundException;
 import com.example.todo_management.repository.TodoCategoryRepository;
 import com.example.todo_management.repository.TodoRepository;
 import com.example.todo_management.repository.UserRepository;
@@ -31,14 +33,14 @@ public class TodoService {
             String email
     ) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         if(!user.isActive()) {
             throw  new IllegalStateException("User is not active");
         }
 
         TodoCategory todoCategory = categoryRepository.findById(request.categoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
         if(!todoCategory.isActive()) {
             throw new IllegalStateException("Category is not active");
         }
@@ -60,8 +62,8 @@ public class TodoService {
     @Transactional(readOnly = true)
     public List<TodoResponse> getAllTodos(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        return todoRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        return todoRepository.findByUserIdAndDeletedFalse(user.getId())
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -70,12 +72,41 @@ public class TodoService {
     @Transactional(readOnly = true)
     public TodoResponse getTodoById(UUID id, String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        Todo todo = todoRepository.findByIdAndUserId( id, user.getId())
-                .orElseThrow(() -> new RuntimeException("Todo not found"));
+        Todo todo = todoRepository.findByIdAndUserIdAndDeletedFalse( id, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found"));
         return mapToResponse(todo);
     }
+
+    @Transactional
+    public TodoResponse updateTodo(UUID id, UpdateTodoRequest request, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Todo todo = todoRepository.findByIdAndUserIdAndDeletedFalse(id, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found"));
+
+        // Update fields
+        todo.setTitle(request.title().trim());
+        todo.setDescription(request.description().trim());
+        todo.setPriority(request.priority());
+        todo.setDueDate(request.dueDate());
+
+        // If category is being updated, fetch and set the new category
+        if (!todo.getCategory().getId().equals(UUID.fromString(request.categoryId()))) {
+            TodoCategory newCategory = categoryRepository.findById(UUID.fromString(request.categoryId()))
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+            if(!newCategory.isActive()) {
+                throw new IllegalStateException("Category is not active");
+            }
+            todo.setCategory(newCategory);
+        }
+
+        Todo updatedTodo = todoRepository.save(todo);
+        return mapToResponse(updatedTodo);
+    }
+
 
     private TodoResponse mapToResponse(Todo todo) {
         return new TodoResponse(
@@ -89,5 +120,21 @@ public class TodoService {
                 todo.getCreatedAt(),
                 todo.getUpdatedAt()
         );
+    }
+
+    @Transactional
+    public void deleteTodo(UUID id, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Todo todo = todoRepository.findByIdAndUserIdAndDeletedFalse(id, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found"));
+
+        if(user.getRole().equals(UserRole.USER) && !todo.getUser().getId().equals(user.getId())) {
+            throw new IllegalStateException("User is not the owner of this todo");
+        }
+        // Soft delete by setting the deleted flag to true
+        todo.setDeleted(true);
+        todoRepository.save(todo);
     }
 }

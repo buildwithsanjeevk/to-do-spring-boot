@@ -11,9 +11,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface TodoRepository extends JpaRepository<Todo, UUID> {
-    List<Todo> findByUserId(UUID userId);
+    List<Todo> findByUserIdAndDeletedFalse(UUID userId);
 
-    Optional<Todo> findByIdAndUserId(UUID id, UUID userId);
+    Optional<Todo> findByIdAndUserIdAndDeletedFalse(UUID id, UUID userId);
 
 
     List<Todo> findByUserIdAndStatus(UUID userId, String status);

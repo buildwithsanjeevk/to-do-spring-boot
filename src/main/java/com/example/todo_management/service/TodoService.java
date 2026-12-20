@@ -2,6 +2,7 @@ package com.example.todo_management.service;
 
 import com.example.todo_management.dto.request.CreateTodoRequest;
 import com.example.todo_management.dto.request.UpdateTodoRequest;
+import com.example.todo_management.dto.request.UpdateTodoStatusRequest;
 import com.example.todo_management.dto.request.category.CreateCategoryRequest;
 import com.example.todo_management.dto.response.TodoResponse;
 import com.example.todo_management.entity.*;
@@ -136,5 +137,20 @@ public class TodoService {
         // Soft delete by setting the deleted flag to true
         todo.setDeleted(true);
         todoRepository.save(todo);
+    }
+
+    @Transactional
+    public TodoResponse updateTodoStatus(UUID id, UpdateTodoStatusRequest request, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Todo todo = todoRepository.findByIdAndUserIdAndDeletedFalse(id, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Todo not found"));
+
+        // Update status
+        todo.setStatus(request.status());
+
+        Todo updatedTodo = todoRepository.save(todo);
+        return mapToResponse(updatedTodo);
     }
 }

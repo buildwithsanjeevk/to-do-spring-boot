@@ -42,7 +42,16 @@ public class User {
 
     @OneToMany(mappedBy="user", fetch = FetchType.LAZY)
     private List<Todo> todos = new ArrayList<>();
+
     protected User() {
+    }
+
+    public User(String name, String email, String passwordHash) {
+        this.name = name;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = UserRole.USER;
+        this.isActive = true;
     }
 
     public UUID getId() {

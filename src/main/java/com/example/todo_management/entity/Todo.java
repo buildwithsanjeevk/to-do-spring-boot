@@ -54,7 +54,7 @@ public class Todo {
     private Instant updatedAt;
 
 
-    protected Todo() {
+    public Todo() {
     }
 
     public UUID getId() {

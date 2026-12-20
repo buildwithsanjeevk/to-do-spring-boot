@@ -40,6 +40,12 @@ public class TodoCategory {
     protected TodoCategory() {
     }
 
+    public TodoCategory(String name, String description) {
+        this.name = name;
+        this.description = description;
+        this.active = true;
+    }
+
     public UUID getId() {
         return id;
     }

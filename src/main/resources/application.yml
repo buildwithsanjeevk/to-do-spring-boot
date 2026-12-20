@@ -28,5 +28,10 @@ management:
       exposure:
         include: health, info
 
+app:
+  jwt:
+    secret: eHQTS+rUjJCNrD0/HWgCuMJstNOItlgTq7CUXU3EYkU=
+    expiration: 3600000
+
 
 

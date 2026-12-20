@@ -1,0 +1,35 @@
+package com.example.todo_management.repository;
+
+import com.example.todo_management.entity.Todo;
+import com.example.todo_management.entity.TodoStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface TodoRepository extends JpaRepository<Todo, UUID> {
+    List<Todo> findByUserId(UUID userId);
+
+    List<Todo> findByUserIdAndStatus(UUID userId, String status);
+
+    List<Todo> findByUserIdAndPriority(UUID userId, String priority);
+
+    List<Todo> findByUserIdAndCategoryId(UUID userId, UUID categoryId);
+
+    Page<Todo> findByUserId(UUID userId, Pageable pageable);
+
+    // Paginated filtering by status
+    Page<Todo> findByUser_IdAndStatus(
+            UUID userId,
+            TodoStatus status,
+            Pageable pageable
+    );
+
+    // Count todos by user and status
+    long countByUser_IdAndStatus(
+            UUID userId,
+            TodoStatus status
+    );
+}

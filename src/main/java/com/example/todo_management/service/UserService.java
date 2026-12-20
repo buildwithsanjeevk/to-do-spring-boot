@@ -1,4 +1,4 @@
-package com.example.todo_management.security;
+package com.example.todo_management.service;
 
 import com.example.todo_management.dto.request.auth.RegisterRequest;
 import com.example.todo_management.dto.response.auth.RegisterResponse;

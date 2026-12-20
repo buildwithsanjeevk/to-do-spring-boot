@@ -2,7 +2,9 @@ package com.example.todo_management.service;
 
 import com.example.todo_management.dto.request.auth.LoginRequest;
 import com.example.todo_management.dto.response.auth.AuthResponse;
+import com.example.todo_management.dto.response.auth.RegisterResponse;
 import com.example.todo_management.entity.User;
+import com.example.todo_management.exception.ResourceNotFoundException;
 import com.example.todo_management.repository.UserRepository;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,5 +39,13 @@ public class AuthService {
         }
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole().name());
         return new AuthResponse(token, "Bearer", 3600);
+    }
+
+    @Transactional(readOnly = true)
+    public RegisterResponse getCurrentUser(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        return new RegisterResponse(user.getId(), user.getName(), user.getEmail(), user.getRole().name(), user.isActive(), user.getCreatedAt());
     }
 }

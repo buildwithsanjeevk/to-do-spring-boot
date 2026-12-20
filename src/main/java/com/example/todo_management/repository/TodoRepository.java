@@ -7,10 +7,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface TodoRepository extends JpaRepository<Todo, UUID> {
     List<Todo> findByUserId(UUID userId);
+
+    Optional<Todo> findByIdAndUserId(UUID id, UUID userId);
+
 
     List<Todo> findByUserIdAndStatus(UUID userId, String status);
 
@@ -21,14 +25,14 @@ public interface TodoRepository extends JpaRepository<Todo, UUID> {
     Page<Todo> findByUserId(UUID userId, Pageable pageable);
 
     // Paginated filtering by status
-    Page<Todo> findByUser_IdAndStatus(
+    Page<Todo> findByUserIdAndStatus(
             UUID userId,
             TodoStatus status,
             Pageable pageable
     );
 
     // Count todos by user and status
-    long countByUser_IdAndStatus(
+    long countByUserIdAndStatus(
             UUID userId,
             TodoStatus status
     );

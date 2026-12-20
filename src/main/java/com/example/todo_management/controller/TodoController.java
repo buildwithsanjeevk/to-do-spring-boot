@@ -7,10 +7,10 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/todos")
@@ -25,5 +25,30 @@ public class TodoController {
     public ResponseEntity<TodoResponse> createTodo(@Valid @RequestBody CreateTodoRequest request, Authentication authentication) {
         TodoResponse response = todoService.createTodo(request, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TodoResponse>> getAllTodos(
+            Authentication authentication
+    ) {
+
+        List<TodoResponse> todos =
+                todoService.getAllTodos(authentication.getName());
+
+        return ResponseEntity.ok(todos);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TodoResponse> getTodoById(
+            @PathVariable UUID id,
+            Authentication authentication
+    ) {
+
+        TodoResponse response = todoService.getTodoById(
+                id,
+                authentication.getName()
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

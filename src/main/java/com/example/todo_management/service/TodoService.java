@@ -10,6 +10,9 @@ import com.example.todo_management.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
 @Service
 public class TodoService {
     private final TodoRepository todoRepository;
@@ -51,18 +54,40 @@ public class TodoService {
 
         Todo savedTodo = todoRepository.save(todo);
 
-        return new TodoResponse(
-                savedTodo.getId(),
-                savedTodo.getTitle(),
-                savedTodo.getDescription(),
-                savedTodo.getStatus().name(),
-                savedTodo.getPriority().name(),
-                savedTodo.getDueDate(),
-                savedTodo.getCategory().getId(),
-                savedTodo.getCreatedAt(),
-                savedTodo.getUpdatedAt()
-        );
+        return mapToResponse(savedTodo);
     }
 
+    @Transactional(readOnly = true)
+    public List<TodoResponse> getAllTodos(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return todoRepository.findByUserId(user.getId())
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
 
+    @Transactional(readOnly = true)
+    public TodoResponse getTodoById(UUID id, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Todo todo = todoRepository.findByIdAndUserId( id, user.getId())
+                .orElseThrow(() -> new RuntimeException("Todo not found"));
+        return mapToResponse(todo);
+    }
+
+    private TodoResponse mapToResponse(Todo todo) {
+        return new TodoResponse(
+                todo.getId(),
+                todo.getTitle(),
+                todo.getDescription(),
+                todo.getStatus().name(),
+                todo.getPriority().name(),
+                todo.getDueDate(),
+                todo.getCategory().getId(),
+                todo.getCreatedAt(),
+                todo.getUpdatedAt()
+        );
+    }
 }

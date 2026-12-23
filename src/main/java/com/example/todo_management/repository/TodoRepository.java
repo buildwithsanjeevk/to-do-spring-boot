@@ -22,17 +22,24 @@ public interface TodoRepository extends JpaRepository<Todo, UUID> {
 
     List<Todo> findByUserIdAndCategoryId(UUID userId, UUID categoryId);
 
-    Page<Todo> findByUserId(UUID userId, Pageable pageable);
+    Page<Todo> findByUserIdAndDeletedFalse(UUID userId, Pageable pageable);
 
+    Page<Todo> findByUserIdAndDeletedFalseAndTitleContainingIgnoreCase(
+            UUID userId,
+            String title,
+            Pageable pageable
+    );
     // Paginated filtering by status
-    Page<Todo> findByUserIdAndStatus(
+    Page<Todo> findByUserIdAndStatusAndDeletedFalse(
             UUID userId,
             TodoStatus status,
             Pageable pageable
     );
 
+
+
     // Count todos by user and status
-    long countByUserIdAndStatus(
+    long countByUserIdAndStatusAndDeletedFalse(
             UUID userId,
             TodoStatus status
     );

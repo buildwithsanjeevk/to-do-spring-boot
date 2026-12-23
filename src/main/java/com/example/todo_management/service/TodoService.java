@@ -10,6 +10,8 @@ import com.example.todo_management.exception.ResourceNotFoundException;
 import com.example.todo_management.repository.TodoCategoryRepository;
 import com.example.todo_management.repository.TodoRepository;
 import com.example.todo_management.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,13 +63,33 @@ public class TodoService {
     }
 
     @Transactional(readOnly = true)
-    public List<TodoResponse> getAllTodos(String email) {
+    public Page<TodoResponse> getAllTodos(
+            String email,
+            String search,
+            Pageable pageable
+    ) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        return todoRepository.findByUserIdAndDeletedFalse(user.getId())
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found")
+                );
+
+        Page<Todo> todos;
+
+        if (search == null || search.isBlank()) {
+            todos = todoRepository.findByUserIdAndDeletedFalse(
+                    user.getId(),
+                    pageable
+            );
+        } else {
+            todos = todoRepository
+                    .findByUserIdAndDeletedFalseAndTitleContainingIgnoreCase(
+                            user.getId(),
+                            search.trim(),
+                            pageable
+                    );
+        }
+
+        return todos.map(this::mapToResponse);
     }
 
     @Transactional(readOnly = true)

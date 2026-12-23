@@ -6,6 +6,8 @@ import com.example.todo_management.dto.request.UpdateTodoStatusRequest;
 import com.example.todo_management.dto.response.TodoResponse;
 import com.example.todo_management.service.TodoService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -30,12 +32,14 @@ public class TodoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TodoResponse>> getAllTodos(
-            Authentication authentication
+    public ResponseEntity<Page<TodoResponse>> getAllTodos(
+            Authentication authentication,
+            @RequestParam(required = false, defaultValue = "") String search,
+            Pageable pageable
     ) {
 
-        List<TodoResponse> todos =
-                todoService.getAllTodos(authentication.getName());
+        Page<TodoResponse> todos =
+                todoService.getAllTodos(authentication.getName(), search, pageable);
 
         return ResponseEntity.ok(todos);
     }
